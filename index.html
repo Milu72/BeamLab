@@ -308,13 +308,7 @@ input[type=range]::-webkit-slider-thumb:active { cursor: grabbing; }
 
 canvas { display: block; flex: 1; width: 100%; min-height: 0; }
 
-/* Click-to-place hint */
-.click-hint {
-  position: absolute; bottom: 8px; right: 14px; pointer-events: none;
-  font-family: var(--mono); font-size: 9px; color: var(--muted);
-  letter-spacing: 1px; animation: blink 2.4s infinite;
-}
-@keyframes blink { 0%,100%{opacity:.3} 50%{opacity:.9} }
+
 
 /* Cursor indicator on beam */
 .cursor-mode {
@@ -402,14 +396,18 @@ canvas { display: block; flex: 1; width: 100%; min-height: 0; }
 }
 .sidebar-toggle:hover { border-color: var(--teal); color: var(--teal); }
 
-/* Overlay backdrop — sits under sidebar, above main canvas */
+/* Overlay backdrop — only covers the canvas area, NOT the sidebar */
 .sidebar-backdrop {
   display: none;
-  position: fixed; left: 0; right: 0; top: 50px; bottom: 0;
+  position: fixed; top: 50px; bottom: 0;
+  left: 290px; right: 0;   /* starts at sidebar right edge */
   z-index: 44;
   background: rgba(0,0,0,0.6);
 }
 .sidebar-backdrop.on { display: block; }
+@media (max-width: 600px) {
+  .sidebar-backdrop { left: min(90vw, 310px); top: 46px; }
+}
 
 /* ════════════════════════════════
    RESPONSIVE — TABLET ≤ 900px
@@ -473,7 +471,6 @@ canvas { display: block; flex: 1; width: 100%; min-height: 0; }
 
   /* Sidebar + backdrop: align to smaller header */
   .sidebar          { top: 46px; width: min(90vw, 310px); }
-  .sidebar-backdrop { top: 46px; }
 
   /* Canvas split: beam 45% / diagram 55% */
   .beam-panel { flex: 9;  min-height: 130px; }
@@ -790,7 +787,7 @@ canvas { display: block; flex: 1; width: 100%; min-height: 0; }
         <span class="phead-tip" id="beamModeHint">PLACE-SUPPORT mode · click beam to drop support</span>
       </div>
       <canvas id="beamCanvas"></canvas>
-      <div class="click-hint" id="clickHint">CLICK BEAM → PLACE SUPPORT</div>
+
     </div>
 
     <!-- Single diagram panel with SFD / BMD / δ tabs -->
@@ -1945,7 +1942,12 @@ function applyDrag(xm){
   }
   render();
 }
-function setCursor(z){if(!z){BC.style.cursor='crosshair';return;}if(z.kind.includes('left')||z.kind.includes('right'))BC.style.cursor='ew-resize';else BC.style.cursor='grab';}
+function setCursor(z){
+  if(window.matchMedia('(pointer:coarse)').matches){BC.style.cursor='grab';return;}
+  if(!z){BC.style.cursor='grab';return;}
+  if(z.kind.includes('left')||z.kind.includes('right'))BC.style.cursor='ew-resize';
+  else BC.style.cursor='grab';
+}
 BC.addEventListener('mousedown',e=>{
   if(e.button!==0)return;const rect=BC.getBoundingClientRect();const{fromX}=geom(BC);
   const cx=e.clientX-rect.left,cy=e.clientY-rect.top,xm=parseFloat(fromX(cx).toFixed(1));
@@ -1964,31 +1966,46 @@ window.addEventListener('mouseup',e=>{
   const rect=BC.getBoundingClientRect();const{fromX}=geom(BC);
   const xm=parseFloat(fromX(e.clientX-rect.left).toFixed(1));
   if(!dragStarted&&mouseDownAt)handleBeamClick(xm);
-  dragTarget=null;dragStarted=false;mouseDownAt=null;BC.style.cursor='crosshair';
+  dragTarget=null;dragStarted=false;mouseDownAt=null;
+  setCursor(null);
 });
 BC.addEventListener('mouseleave',()=>{hoverTarget=null;if(!dragTarget)render();});
-let touchId=null;
+
+/* ── Touch: only fires when touch STARTED on the beam canvas ── */
+let touchId=null, touchOnCanvas=false;
 BC.addEventListener('touchstart',e=>{
-  if(e.touches.length!==1)return;const t=e.touches[0];touchId=t.identifier;
+  if(e.touches.length!==1)return;
+  touchOnCanvas=true;
+  const t=e.touches[0];touchId=t.identifier;
   const rect=BC.getBoundingClientRect();const{fromX}=geom(BC);
   const cx=t.clientX-rect.left,cy=t.clientY-rect.top,xm=parseFloat(fromX(cx).toFixed(1));
   const hit=hitTest(cx,cy);mouseDownAt={cx,cy,xm};dragStarted=false;
-  if(hit){dragTarget={...hit,startXm:xm,startX1:hit.id?(S.loads.find(l=>l.id===hit.id)||{}).x1||0:0,startX2:hit.id?(S.loads.find(l=>l.id===hit.id)||{}).x2||0:0};e.preventDefault();}
-  else dragTarget=null;
+  if(hit){
+    dragTarget={...hit,startXm:xm,startX1:hit.id?(S.loads.find(l=>l.id===hit.id)||{}).x1||0:0,startX2:hit.id?(S.loads.find(l=>l.id===hit.id)||{}).x2||0:0};
+    e.preventDefault(); // prevent scroll only when dragging an element
+  } else {
+    dragTarget=null;
+    // Don't preventDefault here — allow tap to register normally
+  }
 },{passive:false});
 window.addEventListener('touchmove',e=>{
+  if(!touchOnCanvas)return; // ignore touches that didn't start on canvas
   const t=Array.from(e.changedTouches).find(t=>t.identifier===touchId);if(!t)return;
   const rect=BC.getBoundingClientRect();const{fromX}=geom(BC);
   const cx=t.clientX-rect.left,xm=parseFloat(fromX(cx).toFixed(1));
-  if(!dragStarted&&mouseDownAt&&Math.abs(cx-mouseDownAt.cx)+Math.abs(t.clientY-rect.top-mouseDownAt.cy)>4)dragStarted=true;
+  if(!dragStarted&&mouseDownAt&&Math.abs(cx-mouseDownAt.cx)+Math.abs(t.clientY-rect.top-mouseDownAt.cy)>6)dragStarted=true;
   if(dragTarget&&dragStarted){applyDrag(xm);e.preventDefault();}
 },{passive:false});
 window.addEventListener('touchend',e=>{
+  if(!touchOnCanvas)return; // ignore touches that didn't start on canvas
   const t=Array.from(e.changedTouches).find(t=>t.identifier===touchId);if(!t)return;
   const rect=BC.getBoundingClientRect();const{fromX}=geom(BC);
   const xm=parseFloat(fromX(t.clientX-rect.left).toFixed(1));
   if(!dragStarted&&mouseDownAt)handleBeamClick(xm);
-  dragTarget=null;dragStarted=false;mouseDownAt=null;touchId=null;
+  dragTarget=null;dragStarted=false;mouseDownAt=null;touchId=null;touchOnCanvas=false;
+});
+window.addEventListener('touchcancel',()=>{
+  dragTarget=null;dragStarted=false;mouseDownAt=null;touchId=null;touchOnCanvas=false;
 });
 
 /* ─────────────── CLICK / PLACE ─────────────── */
@@ -2045,6 +2062,17 @@ function switchDiag(key) {
 }
 
 /* ─────────────── SIDEBAR TOGGLE (mobile/tablet) ─────────────── */
+function closeSidebarMobile() {
+  const sb  = document.getElementById('sidebar');
+  const bd  = document.getElementById('sidebarBackdrop');
+  const btn = document.getElementById('sidebarToggle');
+  if(sb && sb.classList.contains('open')) {
+    sb.classList.remove('open');
+    if(bd)  bd.classList.remove('on');
+    if(btn) btn.textContent = '☰';
+    setTimeout(resizeAll, 250);
+  }
+}
 function toggleSidebar() {
   const sb  = document.getElementById('sidebar');
   const bd  = document.getElementById('sidebarBackdrop');
@@ -2077,7 +2105,6 @@ function setClickMode(mode){
   document.getElementById('modeNavBtn').classList.toggle('active-mode',mode==='drag');
   const h={support:'Click beam → place support · Drag any element to move',load:'Click beam → place load · Drag any element to move',drag:'Drag any support or load freely'};
   document.getElementById('beamModeHint').textContent=h[mode]||'';
-  document.getElementById('clickHint').textContent=mode==='support'?'CLICK → PLACE SUPPORT · DRAG → MOVE':mode==='load'?'CLICK → PLACE LOAD · DRAG → MOVE':'DRAG ANYTHING · SUPPORTS & LOADS';
 }
 
 /* ─────────────── SUPPORT CONTROLS ─────────────── */
@@ -2097,6 +2124,8 @@ function addSupport(pos){
   const sup={type:S.activeStype,pos,id:nid++};
   if(S.activeStype==='spring') sup.k = parseFloat(document.getElementById('springK').value)||10000;
   S.supports.push(sup);renderSupList();render();
+  // On mobile: close sidebar after adding so user can see canvas
+  if(window.matchMedia('(pointer:coarse)').matches) closeSidebarMobile();
 }
 function renderSupList(){
   const list=document.getElementById('supList');
@@ -2115,6 +2144,7 @@ document.getElementById('addLoadBtn').addEventListener('click',()=>{
   else if(lt==='moment'){const mag=parseFloat(document.getElementById('m-mag').value);const pos=parseFloat(document.getElementById('m-pos').value);const dir=parseInt(document.getElementById('m-dir').value);if(isNaN(mag)||mag<=0){alert('Magnitude must be > 0');return;}if(isNaN(pos)){alert('Enter a valid position');return;}load={...load,mag,pos:Math.max(0,Math.min(S.L,pos)),dir};}
   else if(lt==='triangular'){const mag=parseFloat(document.getElementById('tri-mag').value);const x1=parseFloat(document.getElementById('tri-x1').value);const x2=parseFloat(document.getElementById('tri-x2').value);const peakAt=document.getElementById('tri-dir').value;if(isNaN(mag)||mag<=0){alert('Peak intensity must be > 0');return;}if(isNaN(x1)||isNaN(x2)||x2<=x1){alert('Triangular: End > Start required');return;}load={...load,mag,x1:Math.max(0,x1),x2:Math.min(S.L,x2),peakAt};}
   S.loads.push(load);renderLoadList();render();
+  if(window.matchMedia('(pointer:coarse)').matches) closeSidebarMobile();
 });
 function renderLoadList(){
   const list=document.getElementById('loadList');
@@ -2551,16 +2581,18 @@ function updateSliderFill(el){const pct=((el.value-el.min)/(el.max-el.min))*100;
 /* ─────────────── INIT ─────────────── */
 updateSliderFill(document.getElementById('beamLenSlider'));
 updateSliderFill(document.getElementById('supPosSlider'));
-updateEI(); // compute EI from default E & I inputs
-setClickMode('support');
-BC.style.cursor = 'crosshair';
+updateEI();
 renderBNBCLoadTypes();
+
+// On mobile (touch) default to drag mode so canvas doesn't intercept sidebar taps
+const isTouchDevice = window.matchMedia('(pointer:coarse)').matches;
+setClickMode(isTouchDevice ? 'drag' : 'support');
+BC.style.cursor = 'grab';
 
 // Use requestAnimationFrame so browser finishes layout before we size canvases
 requestAnimationFrame(() => {
   resizeAll();
   applyPreset('simply');
-  // Second resize pass after a short delay catches any font/layout settling
   setTimeout(resizeAll, 120);
 });
 </script>
