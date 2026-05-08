@@ -12,23 +12,23 @@
    NOT dark-navy, NOT purple gradient. A real instrument UI.
 ═══════════════════════════════════════════════════════ */
 :root {
-  --bg0:    #0e1117;   /* deepest bg */
-  --bg1:    #151b25;   /* panels */
-  --bg2:    #1c2333;   /* raised surfaces */
-  --bg3:    #232d3f;   /* inputs, cards */
-  --line:   #2a3650;   /* borders */
-  --line2:  #1e2a3a;   /* subtle dividers */
-  --teal:   #00c9a7;   /* primary accent */
-  --teal2:  #00a88d;
-  --amber:  #f5a623;   /* shear / warm */
-  --rose:   #ff4f7b;   /* hogging / danger */
-  --sky:    #38bdf8;   /* moment */
-  --lime:   #a3e635;   /* reactions / positive */
-  --muted:  #4a5c78;
-  --dim:    #2d3f58;
-  --text:   #c9d6e8;
-  --text2:  #7a90b0;
-  --white:  #e8f0ff;
+  --bg0:    #f0f2f5;   /* page bg — light */
+  --bg1:    #ffffff;   /* panels */
+  --bg2:    #f5f7fa;   /* raised surfaces */
+  --bg3:    #eef1f5;   /* inputs, cards */
+  --line:   #d0d8e4;   /* borders */
+  --line2:  #e2e8f0;   /* subtle dividers */
+  --teal:   #ee7e0a;   /* primary accent */
+  --teal2:  #ee7e0a;
+  --amber:  #d97706;   /* shear / warm */
+  --rose:   #e11d48;   /* hogging / danger */
+  --sky:    #0284c7;   /* moment */
+  --lime:   #ee7e0a;   /* reactions / positive */
+  --muted:  #6b7a99;
+  --dim:    #94a3b8;
+  --text:   #1e293b;
+  --text2:  #475569;
+  --white:  #1e293b;
   --mono:   'JetBrains Mono', monospace;
   --sans:   'Outfit', sans-serif;
   --r:      6px;
@@ -37,12 +37,8 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; overflow: hidden; background: var(--bg0); color: var(--text); font-family: var(--sans); }
 
-/* Subtle dot grid bg */
-body::after {
-  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background-image: radial-gradient(circle, rgba(0,201,167,0.06) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
+/* Remove dark dot grid */
+body::after { display: none; }
 
 /* ── HEADER ── */
 header {
@@ -163,7 +159,7 @@ select.inp {
 .btn-teal { background: var(--teal); color: #000; }
 .btn-teal:hover { background: var(--teal2); }
 .btn-lime { background: var(--lime); color: #000; }
-.btn-lime:hover { background: #8ecf28; }
+.btn-lime:hover { background: #ff9a2e; }
 .btn-dim { background: var(--bg3); color: var(--text2); border: 1px solid var(--line); }
 .btn-dim:hover { border-color: var(--teal); color: var(--teal); }
 
@@ -251,7 +247,7 @@ input[type=range]::-webkit-slider-thumb:active { cursor: grabbing; }
 ════════════════════════════════ */
 .main {
   display: flex; flex-direction: column; overflow: hidden;
-  background: var(--bg0);
+  background: #fff;
 }
 
 /* Beam panel (top) */
@@ -306,7 +302,7 @@ input[type=range]::-webkit-slider-thumb:active { cursor: grabbing; }
 }
 .phead-tip { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--muted); }
 
-canvas { display: block; flex: 1; width: 100%; min-height: 0; }
+canvas { display: block; flex: 1; width: 100%; min-height: 0; background: #fff; }
 
 
 
@@ -879,7 +875,7 @@ let S = {
   activeStype: 'pin', activeLtype: 'point', clickMode: 'support',
 };
 let nid = 1;
-const LCOLS = ['#f5a623','#00c9a7','#ff4f7b','#38bdf8','#a3e635','#c084fc','#fb923c'];
+const LCOLS = ['#f5a623','#ee7e0a','#ff4f7b','#38bdf8','#ee7e0a','#c084fc','#fb923c'];
 
 /* ─────────────── CANVAS SETUP ─────────────── */
 const BC = document.getElementById('beamCanvas');
@@ -1463,10 +1459,10 @@ function drawBeam(res){
   const showVals=document.getElementById('chkVals').checked;
   const showGrid=document.getElementById('chkGrid').checked;
 
-  ctx.clearRect(0,0,w,h);ctx.fillStyle='#0e1117';ctx.fillRect(0,0,w,h);
+  ctx.clearRect(0,0,w,h);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);
 
   if(showGrid){
-    ctx.strokeStyle='rgba(42,54,80,0.5)';ctx.lineWidth=0.5;
+    ctx.strokeStyle='rgba(0,0,0,0.1)';ctx.lineWidth=0.5;
     const step=bw/Math.min(20,S.L);
     for(let x=pL;x<=pL+bw;x+=step){ctx.beginPath();ctx.moveTo(x,pT);ctx.lineTo(x,h-pB);ctx.stroke();}
     for(let y=pT;y<=h-pB;y+=(h-pT-pB)/6){ctx.beginPath();ctx.moveTo(pL,y);ctx.lineTo(pL+bw,y);ctx.stroke();}
@@ -1476,10 +1472,10 @@ function drawBeam(res){
   const ticks=Math.min(10,S.L);
   for(let i=0;i<=ticks;i++){
     const xm=i*S.L/ticks,px=toX(xm);
-    ctx.fillStyle='#2a3650';ctx.fillRect(px-0.5,midY-6,1,12);
-    ctx.fillStyle='#4a5c78';ctx.fillText(xm.toFixed(1),px,h-pB+14);
+    ctx.fillStyle='#ccc';ctx.fillRect(px-0.5,midY-6,1,12);
+    ctx.fillStyle='#555';ctx.fillText(xm.toFixed(1),px,h-pB+14);
   }
-  ctx.fillStyle='#4a5c78';ctx.fillText('x (m)',pL+bw/2,h-pB+26);
+  ctx.fillStyle='#555';ctx.fillText('x (m)',pL+bw/2,h-pB+26);
 
   // Real deflection shape (from DSM)
   if(showDefl&&D.some(v=>v!==0)){
@@ -1503,7 +1499,7 @@ function drawBeam(res){
   for(const sup of S.supports) drawSupport(ctx,sup,toX,midY,h,pB);
   for(const load of S.loads)   drawLoad(ctx,load,toX,midY,showVals);
 
-  ctx.strokeStyle='#1c2d44';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.strokeStyle='#aaa';ctx.lineWidth=1;ctx.setLineDash([3,3]);
   ctx.beginPath();ctx.moveTo(toX(0),h-pB+4);ctx.lineTo(toX(S.L),h-pB+4);ctx.stroke();
   ctx.setLineDash([]);ctx.fillStyle='#38bdf840';ctx.font='10px "JetBrains Mono"';
   ctx.textAlign='center';ctx.fillText('L = '+S.L+' m',pL+bw/2,h-pB+3);
@@ -1549,7 +1545,7 @@ function drawSupport(ctx,sup,toX,midY,h,pB){
   ctx.fillStyle=active?col:'rgba(56,189,248,0.25)';ctx.fill();
   ctx.strokeStyle=col;ctx.lineWidth=active?2:1;ctx.stroke();
   if(active){ctx.strokeStyle='#0e1117';ctx.lineWidth=1.2;[-3,0,3].forEach(d=>{ctx.beginPath();ctx.moveTo(px+d,midY-4);ctx.lineTo(px+d,midY+4);ctx.stroke();});}
-  if(drag){ctx.fillStyle='#0e1117';ctx.fillRect(px-28,midY-52,56,18);ctx.strokeStyle=col;ctx.lineWidth=1;ctx.strokeRect(px-28,midY-52,56,18);ctx.fillStyle=col;ctx.font='bold 10px "JetBrains Mono"';ctx.textAlign='center';ctx.fillText(sup.pos.toFixed(2)+' m',px,midY-40);}
+  if(drag){ctx.fillStyle='#ffffff';ctx.fillRect(px-28,midY-52,56,18);ctx.strokeStyle=col;ctx.lineWidth=1;ctx.strokeRect(px-28,midY-52,56,18);ctx.fillStyle=col;ctx.font='bold 10px "JetBrains Mono"';ctx.textAlign='center';ctx.fillText(sup.pos.toFixed(2)+' m',px,midY-40);}
   ctx.fillStyle=active?col:'rgba(56,189,248,0.5)';ctx.font='8px "JetBrains Mono"';ctx.textAlign='center';ctx.fillText(sup.type.toUpperCase(),px,midY-32);
   ctx.restore();
 }
@@ -1662,11 +1658,11 @@ function drawDiag(canvas,ctx,xs,vals,colPos,colNeg){
   const maxA=Math.max(...vals.map(Math.abs),0.01);
   const sy=(dh/2-5)/maxA;
   const toX=x=>pL+(x/S.L)*dw,toY=v=>midY-v*sy;
-  ctx.clearRect(0,0,w,h);ctx.fillStyle='#0e1117';ctx.fillRect(0,0,w,h);
-  ctx.beginPath();ctx.moveTo(pL,midY);ctx.lineTo(pL+dw,midY);ctx.strokeStyle='#2a3650';ctx.lineWidth=1;ctx.stroke();
-  ctx.font='8px "JetBrains Mono"';ctx.fillStyle='#4a5c78';ctx.textAlign='right';
-  for(let t=-3;t<=3;t++){const v=t/3*maxA,py=toY(v);ctx.fillText(v.toFixed(1),pL-4,py+3);if(t!==0){ctx.beginPath();ctx.moveTo(pL,py);ctx.lineTo(pL+dw,py);ctx.strokeStyle='rgba(42,54,80,0.4)';ctx.lineWidth=0.4;ctx.stroke();}}
-  ctx.textAlign='center';ctx.fillStyle='#4a5c78';const tks=Math.min(5,S.L);
+  ctx.clearRect(0,0,w,h);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);
+  ctx.beginPath();ctx.moveTo(pL,midY);ctx.lineTo(pL+dw,midY);ctx.strokeStyle='#ccc';ctx.lineWidth=1;ctx.stroke();
+  ctx.font='8px "JetBrains Mono"';ctx.fillStyle='#555';ctx.textAlign='right';
+  for(let t=-3;t<=3;t++){const v=t/3*maxA,py=toY(v);ctx.fillText(v.toFixed(1),pL-4,py+3);if(t!==0){ctx.beginPath();ctx.moveTo(pL,py);ctx.lineTo(pL+dw,py);ctx.strokeStyle='rgba(0,0,0,0.1)';ctx.lineWidth=0.4;ctx.stroke();}}
+  ctx.textAlign='center';ctx.fillStyle='#555';const tks=Math.min(5,S.L);
   for(let i=0;i<=tks;i++){const xm=i*S.L/tks;ctx.fillText(xm.toFixed(1),toX(xm),h-5);}
 
   // FIX: Fill polygons with proper zero-crossing interpolation (no jagged edges)
@@ -1716,7 +1712,7 @@ function drawDiag(canvas,ctx,xs,vals,colPos,colNeg){
   // Peak marker
   const mi=vals.reduce((mi,v,i)=>Math.abs(v)>Math.abs(vals[mi])?i:mi,0);
   const pmx=toX(xs[mi]),pmy=toY(vals[mi]);
-  ctx.beginPath();ctx.arc(pmx,pmy,4,0,Math.PI*2);ctx.fillStyle='#0e1117';ctx.fill();
+  ctx.beginPath();ctx.arc(pmx,pmy,4,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();
   ctx.strokeStyle=vals[mi]>=0?colPos:colNeg;ctx.lineWidth=2;ctx.stroke();
   ctx.fillStyle=vals[mi]>=0?colPos:colNeg;ctx.font='bold 9px "JetBrains Mono"';ctx.textAlign='center';
   const lblY=vals[mi]>0?Math.max(pT+10,pmy-10):Math.min(h-5,pmy+16);
@@ -1728,7 +1724,7 @@ function drawDiag(canvas,ctx,xs,vals,colPos,colNeg){
       if(vals[i-1]*vals[i]<0){
         const t=vals[i-1]/(vals[i-1]-vals[i]);
         const zxm=xs[i-1]+(xs[i]-xs[i-1])*t;
-        ctx.beginPath();ctx.arc(toX(zxm),midY,3,0,Math.PI*2);ctx.fillStyle='#4a5c78';ctx.fill();
+        ctx.beginPath();ctx.arc(toX(zxm),midY,3,0,Math.PI*2);ctx.fillStyle='#555';ctx.fill();
       }
     }
   }
@@ -1756,16 +1752,16 @@ function drawBMD(canvas,ctx,xs,M){
   // Clear old label area and redraw with true sign
   const lblY=M[mi]>0?Math.min(h-5,pmy+16):Math.max(pT+10,pmy-10);
   // Clear a small rect behind label
-  ctx.fillStyle='#0e1117';ctx.fillRect(pmx-32,lblY-11,64,13);
+  ctx.fillStyle='#ffffff';ctx.fillRect(pmx-32,lblY-11,64,13);
   ctx.fillStyle=M[mi]>=0?colPos:colNeg;
   ctx.fillText((M[mi]>=0?'+':'')+M[mi].toFixed(2),pmx,lblY);
   // Re-draw Y-axis labels with true M values (not inverted)
-  ctx.font='8px "JetBrains Mono"';ctx.fillStyle='#4a5c78';ctx.textAlign='right';
+  ctx.font='8px "JetBrains Mono"';ctx.fillStyle='#555';ctx.textAlign='right';
   for(let t=-3;t<=3;t++){
     const v=t/3*maxA;
     const py=midY+v*sy; // flip: positive M is below
-    ctx.fillStyle='#0e1117';ctx.fillRect(0,py-7,pL-6,12);
-    ctx.fillStyle='#4a5c78';
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,py-7,pL-6,12);
+    ctx.fillStyle='#555';
     ctx.fillText((v>0?'+':v===0?'':'')+v.toFixed(1),pL-4,py+3);
   }
 }
@@ -1780,7 +1776,7 @@ function drawDeflection(canvas, ctx, xs, D_m) {
   const midY = pT + dh / 2;
 
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#0e1117'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
 
   const maxA = Math.max(...D.map(Math.abs), 0.001);
   const sy = (dh / 2 - 6) / maxA;
@@ -1788,11 +1784,11 @@ function drawDeflection(canvas, ctx, xs, D_m) {
   const toY = v => midY - v * sy;  // downward deflection (negative v) → below midY
 
   // Grid lines
-  ctx.strokeStyle = '#2a3650'; ctx.lineWidth = 1;
+  ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(pL, midY); ctx.lineTo(pL + dw, midY); ctx.stroke();
 
   // Y-axis tick labels (in mm)
-  ctx.font = '8px "JetBrains Mono"'; ctx.fillStyle = '#4a5c78'; ctx.textAlign = 'right';
+  ctx.font = '8px "JetBrains Mono"'; ctx.fillStyle = '#555'; ctx.textAlign = 'right';
   for (let t = -3; t <= 3; t++) {
     const v = t / 3 * maxA;
     const py = toY(v);
@@ -1800,12 +1796,12 @@ function drawDeflection(canvas, ctx, xs, D_m) {
     ctx.fillText(lbl, pL - 4, py + 3);
     if (t !== 0) {
       ctx.beginPath(); ctx.moveTo(pL, py); ctx.lineTo(pL + dw, py);
-      ctx.strokeStyle = 'rgba(42,54,80,0.35)'; ctx.lineWidth = 0.4; ctx.stroke();
+      ctx.strokeStyle = 'rgba(0,0,0,0.1)'; ctx.lineWidth = 0.4; ctx.stroke();
     }
   }
 
   // X-axis tick labels
-  ctx.textAlign = 'center'; ctx.fillStyle = '#4a5c78';
+  ctx.textAlign = 'center'; ctx.fillStyle = '#555';
   const tks = Math.min(5, S.L);
   for (let i = 0; i <= tks; i++) {
     const xm = i * S.L / tks;
@@ -1813,7 +1809,7 @@ function drawDeflection(canvas, ctx, xs, D_m) {
   }
 
   // Unit label
-  ctx.fillStyle = '#4a5c78'; ctx.font = '8px "JetBrains Mono"'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#555'; ctx.font = '8px "JetBrains Mono"'; ctx.textAlign = 'left';
   ctx.fillText('mm', 4, midY + 3);
 
   // Zero-crossing markers
@@ -1822,13 +1818,13 @@ function drawDeflection(canvas, ctx, xs, D_m) {
       const t = D[i - 1] / (D[i - 1] - D[i]);
       const zx = xs[i - 1] + (xs[i] - xs[i - 1]) * t;
       ctx.beginPath(); ctx.arc(toX(zx), midY, 3, 0, Math.PI * 2);
-      ctx.fillStyle = '#4a5c78'; ctx.fill();
+      ctx.fillStyle = '#555'; ctx.fill();
     }
   }
 
   // Fill areas above / below zero line with proper zero-crossing interpolation
   const colDown = '#38bdf8'; // downward deflection (most common)
-  const colUp   = '#a3e635'; // upward deflection
+  const colUp   = '#ee7e0a'; // upward deflection
 
   function fillDeflRegion(sign){
     ctx.beginPath();
@@ -1871,7 +1867,7 @@ function drawDeflection(canvas, ctx, xs, D_m) {
   const mi = D.reduce((mi, v, i) => Math.abs(v) > Math.abs(D[mi]) ? i : mi, 0);
   const pmx = toX(xs[mi]), pmy = toY(D[mi]);
   ctx.beginPath(); ctx.arc(pmx, pmy, 4, 0, Math.PI * 2);
-  ctx.fillStyle = '#0e1117'; ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.fill();
   ctx.strokeStyle = D[mi] <= 0 ? colDown : colUp; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = D[mi] <= 0 ? colDown : colUp;
   ctx.font = 'bold 9px "JetBrains Mono"'; ctx.textAlign = 'center';
@@ -1964,8 +1960,11 @@ window.addEventListener('mousemove',e=>{
 });
 window.addEventListener('mouseup',e=>{
   const rect=BC.getBoundingClientRect();const{fromX}=geom(BC);
-  const xm=parseFloat(fromX(e.clientX-rect.left).toFixed(1));
-  if(!dragStarted&&mouseDownAt)handleBeamClick(xm);
+  const cx=e.clientX-rect.left,cy=e.clientY-rect.top;
+  const xm=parseFloat(fromX(cx).toFixed(1));
+  // Only fire click if mouseup is within the canvas bounds
+  const inCanvas=cx>=0&&cx<=rect.width&&cy>=0&&cy<=rect.height;
+  if(!dragStarted&&mouseDownAt&&inCanvas)handleBeamClick(xm);
   dragTarget=null;dragStarted=false;mouseDownAt=null;
   setCursor(null);
 });
@@ -2010,6 +2009,9 @@ window.addEventListener('touchcancel',()=>{
 
 /* ─────────────── CLICK / PLACE ─────────────── */
 function handleBeamClick(xm){
+  // Only place elements when the relevant tab is active
+  const activeTab = document.querySelector('.tab.on')?.dataset?.tab;
+  if(activeTab === 'beam' || activeTab === 'results' || activeTab === 'bnbc') return;
   if(S.clickMode==='support'){document.getElementById('supPos').value=xm;syncSupPosSlider();addSupport(xm);}
   else if(S.clickMode==='load')placeLoadAtX(xm);
 }
@@ -2031,7 +2033,7 @@ function setupTip(canvas,getArr,unit){
     const res=_lastRes||solve();const arr=getArr(res);
     const idx=Math.min(Math.round(frac*S.N),S.N);const v=arr[idx];
     tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-8)+'px';
-    tip.innerHTML=`x = <b style="color:var(--teal)">${(frac*S.L).toFixed(3)} m</b><br>${unit} = <b style="color:${v>=0?'#a3e635':'#ff4f7b'}">${v.toFixed(3)}</b>`;
+    tip.innerHTML=`x = <b style="color:var(--teal)">${(frac*S.L).toFixed(3)} m</b><br>${unit} = <b style="color:${v>=0?'#ee7e0a':'#ff4f7b'}">${v.toFixed(3)}</b>`;
   });
   canvas.addEventListener('mouseleave',()=>{tip.style.display='none';});
 }
@@ -2206,7 +2208,7 @@ window.applyPreset=name=>{
 
 /* ─────────────── BNBC 2020 LOAD COMBINATIONS ─────────────── */
 // Load category colors
-const BNBC_TYPE_COLORS = {D:'#38bdf8', L:'#a3e635', W:'#f5a623', E:'#ff4f7b', U:'#4a5c78'};
+const BNBC_TYPE_COLORS = {D:'#38bdf8', L:'#ee7e0a', W:'#f5a623', E:'#ff4f7b', U:'#4a5c78'};
 const BNBC_TYPE_LABELS = {D:'Dead (D)', L:'Live (L)', W:'Wind (W)', E:'Earthquake (E)', U:'Unassigned'};
 
 // BNBC 2020 Table 2.7.3 factors per load category
@@ -2371,30 +2373,30 @@ function exportReport() {
   body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10pt; color: #1a1a2e; background: #fff; }
 
   /* Header */
-  .rpt-header { display:flex; align-items:flex-start; justify-content:space-between; border-bottom:3px solid #00c9a7; padding-bottom:10px; margin-bottom:14px; }
+  .rpt-header { display:flex; align-items:flex-start; justify-content:space-between; border-bottom:3px solid #ee7e0a; padding-bottom:10px; margin-bottom:14px; }
   .rpt-logo { display:flex; flex-direction:column; gap:2px; }
   .rpt-logo h1 { font-size:22pt; font-weight:900; letter-spacing:2px; color:#0e1117; }
-  .rpt-logo h1 em { color:#00c9a7; font-style:normal; }
+  .rpt-logo h1 em { color:#ee7e0a; font-style:normal; }
   .rpt-logo .sub { font-size:8pt; color:#666; letter-spacing:1px; font-family:monospace; }
   .rpt-meta { text-align:right; font-size:8.5pt; color:#555; line-height:1.8; font-family:monospace; }
   .rpt-meta strong { color:#1a1a2e; }
 
   /* Section titles */
-  .sec-head { font-size:9pt; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#00c9a7; border-bottom:1px solid #e0f7f4; padding-bottom:3px; margin:14px 0 8px; }
+  .sec-head { font-size:9pt; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#ee7e0a; border-bottom:1px solid #e0f7f4; padding-bottom:3px; margin:14px 0 8px; }
 
   /* Summary boxes */
   .summary-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
   .sbox { border:1px solid #ddd; border-radius:4px; padding:8px 10px; text-align:center; }
   .sbox.amber { border-top:3px solid #f5a623; }
   .sbox.sky   { border-top:3px solid #38bdf8; }
-  .sbox.lime  { border-top:3px solid #00c9a7; }
+  .sbox.lime  { border-top:3px solid #ee7e0a; }
   .sbox.rose  { border-top:3px solid #ff4f7b; }
   .sbox-l { font-size:7.5pt; color:#888; letter-spacing:1px; text-transform:uppercase; }
   .sbox-v { font-size:13pt; font-weight:700; color:#1a1a2e; margin-top:2px; font-family:monospace; }
 
   /* Tables */
   table { width:100%; border-collapse:collapse; font-size:9pt; margin-bottom:10px; }
-  th { background:#0e1117; color:#00c9a7; font-family:monospace; font-size:8pt; letter-spacing:1px; text-transform:uppercase; padding:6px 8px; text-align:left; }
+  th { background:#0e1117; color:#ee7e0a; font-family:monospace; font-size:8pt; letter-spacing:1px; text-transform:uppercase; padding:6px 8px; text-align:left; }
   td { padding:5px 8px; border-bottom:1px solid #eee; color:#1a1a2e; }
   tr:nth-child(even) td { background:#f9fffe; }
   tr:last-child td { border-bottom:none; }
@@ -2413,7 +2415,7 @@ function exportReport() {
   .beam-box { border:1px solid #ddd; border-radius:4px; overflow:hidden; margin-bottom:10px; }
 
   /* BNBC badge */
-  .bnbc-badge { display:inline-block; background:#0e1117; color:#00c9a7; font-family:monospace; font-size:8pt; letter-spacing:1px; padding:3px 10px; border-radius:3px; margin-bottom:10px; }
+  .bnbc-badge { display:inline-block; background:#0e1117; color:#ee7e0a; font-family:monospace; font-size:8pt; letter-spacing:1px; padding:3px 10px; border-radius:3px; margin-bottom:10px; }
 
   /* Footer */
   .rpt-footer { margin-top:16px; border-top:1px solid #eee; padding-top:6px; display:flex; justify-content:space-between; font-size:7.5pt; color:#aaa; font-family:monospace; }
@@ -2433,7 +2435,7 @@ function exportReport() {
   <div class="rpt-logo">
     <h1>BEAM<em>LAB</em> PRO</h1>
     <div class="sub">v5.0 · DIRECT STIFFNESS METHOD · BNBC 2020</div>
-    <div class="sub" style="margin-top:4px;color:#00c9a7">STRUCTURAL CALCULATION REPORT</div>
+    <div class="sub" style="margin-top:4px;color:#ee7e0a">STRUCTURAL CALCULATION REPORT</div>
   </div>
   <div class="rpt-meta">
     <strong>Date:</strong> ${dateStr} ${timeStr}<br>
@@ -2535,17 +2537,257 @@ ${_activeCombo ? `<div class="bnbc-badge">BNBC 2020 · ${comboLabel}</div>` : ''
 </body>
 </html>`;
 
-  // Open in new window and trigger print → Save as PDF
-  const win = window.open('', '_blank', 'width=900,height=700');
-  if (!win) { alert('Pop-up blocked. Please allow pop-ups for this page and try again.'); return; }
-  win.document.open();
+  // ── Open in new tab and trigger print dialog ──
+  function doExport_UNUSED(jsPDF) {
+    const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+    const PW = 210, PH = 297;
+    const ML = 15, MR = 15, MT = 15, MB = 15;
+    const CW = PW - ML - MR; // content width = 180mm
+    let y = MT;
+
+    // Colors
+    const ORANGE = [238,126,10], DARK = [14,17,23], LIGHT = [245,245,245];
+    const MUTED = [100,100,100], WHITE = [255,255,255];
+
+    // Helper: new page if needed
+    function checkPage(needed) {
+      if (y + needed > PH - MB) { doc.addPage(); y = MT; }
+    }
+
+    // Helper: section heading
+    function secHead(text) {
+      checkPage(10);
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(8);
+      doc.setTextColor(...ORANGE);
+      doc.text(text.toUpperCase(), ML, y);
+      doc.setDrawColor(...ORANGE);
+      doc.setLineWidth(0.3);
+      doc.line(ML, y+1, ML+CW, y+1);
+      y += 7;
+    }
+
+    // ── HEADER ──
+    doc.setFillColor(...DARK);
+    doc.rect(ML, y, CW, 18, 'F');
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(18);
+    doc.setTextColor(...ORANGE);
+    doc.text('BEAM', ML+4, y+12);
+    const bw = doc.getTextWidth('BEAM');
+    doc.setTextColor(...WHITE);
+    doc.text('LAB PRO', ML+4+bw, y+12);
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(7);
+    doc.setTextColor(180,180,180);
+    doc.text('v5.0 · DIRECT STIFFNESS METHOD · BNBC 2020', ML+4, y+16);
+    // Meta right side
+    doc.setFontSize(7.5);
+    doc.setTextColor(200,200,200);
+    const metaLines = [
+      `Date: ${dateStr} ${timeStr}`,
+      `Beam: ${S.L} m   EI: ${S.EI.toLocaleString()} kN·m²`,
+      `Supports: ${S.supports.length}   Loads: ${S.loads.length}`,
+      `BNBC Combo: ${comboLabel}`
+    ];
+    metaLines.forEach((ln,i) => doc.text(ln, PW-MR, y+4+i*3.5, {align:'right'}));
+    y += 22;
+
+    // ── 1. BEAM CONFIGURATION ──
+    secHead('1. Beam Configuration');
+    const cfgs = [
+      ['Span', `${S.L} m`], ['EI', `${S.EI.toLocaleString()} kN·m²`],
+      ['Supports', `${S.supports.length}`], ['Loads', `${S.loads.length}`],
+      ['Solver', 'Euler-Bernoulli FEM'], ['Resolution', `${S.N} pts`]
+    ];
+    doc.setFillColor(245,255,254);
+    doc.setDrawColor(200,240,235);
+    doc.rect(ML, y-1, CW, 14, 'FD');
+    const cw = CW/6;
+    cfgs.forEach(([lbl,val],i) => {
+      const cx = ML + i*cw + 2;
+      doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor(...MUTED);
+      doc.text(lbl.toUpperCase(), cx, y+4);
+      doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(...DARK);
+      doc.text(val, cx, y+10);
+    });
+    y += 18;
+
+    // ── 2. BEAM DIAGRAM ──
+    secHead('2. Beam Diagram');
+    const beamH = CW * (BC.height/BC.width);
+    checkPage(beamH+4);
+    doc.setFillColor(...DARK);
+    doc.rect(ML, y-1, CW, beamH+8, 'F');
+    doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor(170,170,170);
+    doc.text('BEAM · SUPPORTS · LOADS · DEFLECTED SHAPE', ML+3, y+4);
+    doc.addImage(beamImg, 'PNG', ML, y+5, CW, beamH);
+    y += beamH + 10;
+
+    // ── Table helper ──
+    function drawTable(headers, rows, colWidths) {
+      const rowH = 6, headH = 7;
+      checkPage(headH + rows.length*rowH + 4);
+      // Header
+      doc.setFillColor(...DARK);
+      doc.rect(ML, y, CW, headH, 'F');
+      doc.setFont('helvetica','bold'); doc.setFontSize(6.5); doc.setTextColor(...ORANGE);
+      let cx = ML+2;
+      headers.forEach((h,i) => { doc.text(h.toUpperCase(), cx, y+4.5); cx += colWidths[i]; });
+      y += headH;
+      // Rows
+      rows.forEach((row, ri) => {
+        checkPage(rowH+2);
+        if(ri%2===0){ doc.setFillColor(250,255,254); doc.rect(ML,y,CW,rowH,'F'); }
+        doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(...DARK);
+        let cx2 = ML+2;
+        row.forEach((cell,i) => { doc.text(String(cell), cx2, y+4); cx2 += colWidths[i]; });
+        doc.setDrawColor(230,230,230); doc.setLineWidth(0.1);
+        doc.line(ML, y+rowH, ML+CW, y+rowH);
+        y += rowH;
+      });
+      y += 4;
+    }
+
+    // ── 3. SUPPORTS & REACTIONS ──
+    secHead('3. Supports & Reactions');
+    const supData = S.supports.map((s,i) => {
+      const rx = res.reactions.find(r=>Math.abs(r.pos-s.pos)<1e-9);
+      const R  = rx ? `${rx.R>=0?'↑':'↓'} ${Math.abs(rx.R).toFixed(3)} kN` : '—';
+      const Mf = rx && Math.abs(rx.Mf)>1e-4 ? `${rx.Mf.toFixed(3)} kN·m` : '—';
+      const kStr = s.type==='spring'?` (k=${s.k||10000})` : '';
+      return [i+1, s.type.toUpperCase()+kStr, `${s.pos.toFixed(2)} m`, R, Mf];
+    });
+    drawTable(['#','Type','Position','Reaction','Fix. Moment'],[18,40,30,50,42],
+      supData.length ? supData : [['-','—','—','—','—']]);
+
+    // ── 4. APPLIED LOADS ──
+    secHead('4. Applied Loads');
+    if(_activeCombo){
+      doc.setFillColor(...DARK); doc.setTextColor(...ORANGE);
+      doc.setFont('helvetica','bold'); doc.setFontSize(7);
+      doc.roundedRect(ML, y-1, 80, 6, 1, 1, 'F');
+      doc.text(`BNBC 2020 · ${comboLabel}`, ML+3, y+3.5);
+      y += 8;
+    }
+    const loadData = S.loads.map((l,i) => {
+      let desc='',pos='',mag='';
+      if(l.type==='point')    { desc=`Point ${l.dir<0?'↓':'↑'}`; pos=`${l.pos.toFixed(2)} m`; mag=`${l.mag.toFixed(2)} kN`; }
+      if(l.type==='udl')      { desc='UDL'; pos=`${l.x1.toFixed(2)}–${l.x2.toFixed(2)} m`; mag=`${l.mag.toFixed(2)} kN/m`; }
+      if(l.type==='moment')   { desc=`Moment ${l.dir>0?'↻':'↺'}`; pos=`${l.pos.toFixed(2)} m`; mag=`${l.mag.toFixed(2)} kN·m`; }
+      if(l.type==='triangular'){ desc=`UVL (${l.peakAt})`; pos=`${l.x1.toFixed(2)}–${l.x2.toFixed(2)} m`; mag=`${l.mag.toFixed(2)} kN/m`; }
+      return [i+1, desc, pos, mag, l.bnbcType||'—'];
+    });
+    drawTable(['#','Load Type','Position / Range','Magnitude','BNBC'],[18,40,45,40,37],
+      loadData.length ? loadData : [['-','—','—','—','—']]);
+
+    // ── 5. PEAK RESULTS ──
+    secHead('5. Peak Analysis Results');
+    checkPage(24);
+    const boxes = [
+      ['Max |Shear|', `${Vmax} kN`, [245,166,35]],
+      ['Max |Moment|', `${Mmax} kN·m`, [2,132,199]],
+      ['Max Sagging', `+${Msag} kN·m`, [238,126,10]],
+      ['Max Hogging', `-${Mhog} kN·m`, [255,79,123]],
+    ];
+    const bw2 = CW/4;
+    boxes.forEach(([lbl,val,col],i) => {
+      const bx = ML + i*bw2;
+      doc.setDrawColor(...col); doc.setLineWidth(0.5);
+      doc.setFillColor(250,250,250);
+      doc.rect(bx, y, bw2-2, 16, 'FD');
+      doc.setLineWidth(1.5); doc.line(bx, y, bx+bw2-2, y);
+      doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor(...MUTED);
+      doc.text(lbl.toUpperCase(), bx+2, y+5);
+      doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...DARK);
+      doc.text(val, bx+2, y+13);
+    });
+    y += 20;
+    // Max deflection full width
+    checkPage(14);
+    doc.setDrawColor(2,132,199); doc.setLineWidth(0.5);
+    doc.setFillColor(250,250,250);
+    doc.rect(ML, y, CW, 12, 'FD');
+    doc.setLineWidth(1.5); doc.line(ML, y, ML+CW, y);
+    doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor(...MUTED);
+    doc.text('MAX DEFLECTION |δ|', ML+2, y+4);
+    doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...DARK);
+    doc.text(`${Dmax} mm`, ML+2, y+10);
+    y += 16;
+
+    // ── Diagram helper ──
+    function addDiagram(label, imgData, srcCanvas) {
+      const dh = CW * (srcCanvas.height / srcCanvas.width);
+      checkPage(dh + 14);
+      secHead(label);
+      doc.setFillColor(...DARK);
+      doc.rect(ML, y-1, CW, dh+8, 'F');
+      doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor(170,170,170);
+      doc.text(label.toUpperCase(), ML+3, y+4);
+      doc.addImage(imgData, 'PNG', ML, y+5, CW, dh);
+      y += dh + 10;
+    }
+
+    // We need actual canvas references for aspect ratios
+    // Use the same offscreenRender dims: W=760, H=220
+    const diagAspect = { width:760*2, height:220*2 }; // dpr=2
+
+    checkPage(50); secHead('6. Shear Force Diagram');
+    doc.setFillColor(...DARK); doc.rect(ML, y-1, CW, CW*(220/760)+8, 'F');
+    doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor(170,170,170);
+    doc.text('SHEAR FORCE DIAGRAM — V(x) · kN', ML+3, y+4);
+    doc.addImage(sfdImg, 'PNG', ML, y+5, CW, CW*(220/760));
+    y += CW*(220/760) + 10;
+
+    checkPage(50); secHead('7. Bending Moment Diagram');
+    doc.setFillColor(...DARK); doc.rect(ML, y-1, CW, CW*(220/760)+8, 'F');
+    doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor(170,170,170);
+    doc.text('BENDING MOMENT DIAGRAM — M(x) · kN·m', ML+3, y+4);
+    doc.addImage(bmdImg, 'PNG', ML, y+5, CW, CW*(220/760));
+    y += CW*(220/760) + 10;
+
+    checkPage(50); secHead('8. Deflection Diagram');
+    doc.setFillColor(...DARK); doc.rect(ML, y-1, CW, CW*(220/760)+8, 'F');
+    doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor(170,170,170);
+    doc.text(`DEFLECTION δ(x) — mm · EI = ${S.EI.toLocaleString()} kN·m²`, ML+3, y+4);
+    doc.addImage(dfdImg, 'PNG', ML, y+5, CW, CW*(220/760));
+    y += CW*(220/760) + 10;
+
+    // ── 9. SIGN CONVENTION ──
+    secHead('9. Sign Convention');
+    checkPage(20);
+    doc.setFillColor(249,249,249); doc.setDrawColor(230,230,230);
+    doc.rect(ML, y, CW, 18, 'FD');
+    doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(...MUTED);
+    const signs = [
+      '▮ Sagging moment = positive (+M) — tension on bottom fibre',
+      '▮ Hogging moment = negative (−M) — tension on top fibre',
+      '▮ Shear convention: left face upward = positive',
+      '▮ Reactions: upward = positive   ▮ Deflection: downward = negative'
+    ];
+    signs.forEach((s,i) => doc.text(s, ML+3, y+4+i*3.5));
+    y += 22;
+
+    // ── FOOTER on each page ──
+    const totalPages = doc.getNumberOfPages();
+    for(let p=1; p<=totalPages; p++){
+      doc.setPage(p);
+      doc.setDrawColor(220,220,220); doc.setLineWidth(0.3);
+      doc.line(ML, PH-MB+2, PW-MR, PH-MB+2);
+      doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor(170,170,170);
+      doc.text('Generated by BeamLab Pro v5.0 · Euler-Bernoulli FEM · BNBC 2020', ML, PH-MB+6);
+      doc.text(`${dateStr}  |  Page ${p} of ${totalPages}`, PW-MR, PH-MB+6, {align:'right'});
+    }
+
+    doc.save(`BeamLab_Report_${dateStr.replace(/ /g,'_')}.pdf`);
+  }
+
+  // Open in new tab and trigger print dialog → Save as PDF
+  const win = window.open('', '_blank');
+  if (!win) { alert('Pop-up blocked — please allow pop-ups for this page.'); return; }
   win.document.write(html);
   win.document.close();
-  // Wait for images (base64 data URIs) to render before printing
-  setTimeout(() => {
-    win.focus();
-    win.print();
-  }, 800);
+  setTimeout(() => { win.focus(); win.print(); }, 600);
 }
 
 /* ─────────────── HELP ─────────────── */
